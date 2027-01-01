@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FUBOKI — Студия DTF-печати и оверсайз одежды в Таразе</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2308090D'/%3E%3Cpath d='M8 23 C14 19 20 17 25 16.5 C25.5 20 26.5 23 27.5 25 C23.5 30 24.5 36.5 29.5 40.5 C23.5 43.5 18.5 49 15.5 55.5 C12 51 11 45.5 12.5 40 C14 35 17 31 20.5 28.5 C16.5 30.5 13.5 34 11.5 38.5 C9.5 33.5 8.5 28 8 23 Z' fill='%23F4F7FB'/%3E%3Cpath d='M28.5 24.5 C26.5 19 26.5 13.5 28 9.5 C32 11 35.5 14.5 37.5 18 C36 16.5 35 15.5 34 14.5 C35 14.5 36.5 14.5 38 15 C45 16.5 50.5 20.5 52.5 26 C54 29.5 56 32.5 58 35 C57.5 36 56 36.5 54.5 36 C55 37.5 54.5 39 53.5 40 C54.5 40.5 54.5 41.5 53.5 42 C52.5 42.5 51 42.5 49.5 42 C51 42.5 51.5 43.5 51 44.5 C49.5 47.5 46.5 49 43.5 48.5 C41.5 48 40 46.5 38.5 44 C35.5 42.5 32 41 29.5 38.5 C25.5 34.5 25.5 28.5 28.5 24.5 Z' fill='%23F4F7FB'/%3E%3Cpath d='M42.5 24.5 C44.5 24.5 46.5 25.5 47.5 27.5 C47.5 28.5 47 29.5 46.5 29 C45.5 27.5 44 26.5 42.5 24.5 Z' fill='%2338BDF8'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            obsidian: '#08090D',
+            panel: '#101218',
+            card: '#151821',
+            cyanNeo: '#38BDF8',
+            crimsonNeo: '#F43F5E',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #08090D;
+      color: #F4F7FB;
+      font-family: 'Inter', sans-serif;
+    }
+    .neo-grid {
+      background-image:
+        linear-gradient(to right, rgba(56, 189, 248, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(56, 189, 248, 0.06) 1px, transparent 1px);
+      background-size: 32px 32px;
+    }
+    .canvas-stage-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1.02;
+      min-height: 340px;
+      max-height: 760px;
+      margin: 0 auto;
+      user-select: none;
+      overflow: hidden;
+    }
+    .garment-svg-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .meter-roll-bg {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 58%;
+      height: 90%;
+      border: 1.5px solid rgba(56, 189, 248, 0.45);
+      border-radius: 10px;
+      background:
+        repeating-linear-gradient(
+          to bottom,
+          rgba(56, 189, 248, 0.08) 0px,
+          rgba(56, 189, 248, 0.08) 1px,
+          transparent 1px,
+          transparent 42px
+        ),
+        rgba(8, 9, 13, 0.75);
+      pointer-events: none;
+    }
+    .fabric-overlay {
+      position: absolute;
+      left: 50%;
+      top: 53%;
+      transform: translate(-50%, -50%);
+      z-index: 10;
+    }
+    .print-zone-box {
+      position: absolute;
+      border: 1.5px dashed rgba(56, 189, 248, 0.85);
+      border-radius: 6px;
+      box-shadow: inset 0 0 18px rgba(56, 189, 248, 0.09);
+      pointer-events: none;
+      z-index: 20;
+    }
+    .print-zone-badge {
+      position: absolute;
+      top: -24px;
+      left: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #08090D;
+      background: #38BDF8;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-weight: 700;
+      pointer-events: auto;
+      cursor: move;
+      white-space: nowrap;
+      touch-action: none;
+    }
+    .canvas-container {
+      margin: 0 auto !important;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyanNeo selection:text-obsidian">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-xl border border-cyanNeo/40 bg-panel/95 px-4 py-3 text-sm font-medium text-white shadow-2xl backdrop-blur">
+    <span class="h-2 w-2 rounded-full bg-cyanNeo"></span>
+    <span id="toast-text">Готово</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 border-b border-white/10 bg-obsidian/85 backdrop-blur-md">
+    <div class="mx-auto flex max-w-[1680px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+      <a href="#top" class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-lg border border-cyanNeo/40 bg-cyanNeo/10 p-1.5">
+          <svg viewBox="0 0 64 64" class="h-full w-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Fuboki Panther Logo">
+            <path d="M8 23 C14 19 20 17 25 16.5 C25.5 20 26.5 23 27.5 25 C23.5 30 24.5 36.5 29.5 40.5 C23.5 43.5 18.5 49 15.5 55.5 C12 51 11 45.5 12.5 40 C14 35 17 31 20.5 28.5 C16.5 30.5 13.5 34 11.5 38.5 C9.5 33.5 8.5 28 8 23 Z" fill="#F4F7FB"/>
+            <path d="M28.5 24.5 C26.5 19 26.5 13.5 28 9.5 C32 11 35.5 14.5 37.5 18 C36 16.5 35 15.5 34 14.5 C35 14.5 36.5 14.5 38 15 C45 16.5 50.5 20.5 52.5 26 C54 29.5 56 32.5 58 35 C57.5 36 56 36.5 54.5 36 C55 37.5 54.5 39 53.5 40 C54.5 40.5 54.5 41.5 53.5 42 C52.5 42.5 51 42.5 49.5 42 C51 42.5 51.5 43.5 51 44.5 C49.5 47.5 46.5 49 43.5 48.5 C41.5 48 40 46.5 38.5 44 C35.5 42.5 32 41 29.5 38.5 C25.5 34.5 25.5 28.5 28.5 24.5 Z" fill="#F4F7FB"/>
+            <path d="M42.5 24.5 C44.5 24.5 46.5 25.5 47.5 27.5 C47.5 28.5 47 29.5 46.5 29 C45.5 27.5 44 26.5 42.5 24.5 Z" fill="#38BDF8"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-base font-extrabold tracking-wider text-white">FUBOKI</span>
+            <span class="hidden rounded bg-crimsonNeo/20 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-crimsonNeo sm:inline-block">吹雪 // DTF</span>
+          </div>
+          <p class="font-mono text-[11px] text-slate-400">Тараз · мкр. Акбулак 1</p>
+        </div>
+      </a>
+
+      <nav class="hidden items-center gap-6 text-sm font-medium text-slate-300 md:flex">
+        <a href="#customizer" class="transition hover:text-cyanNeo">Конструктор</a>
+        <a href="#pricing" class="transition hover:text-cyanNeo">Прайс</a>
+        <a href="#specs" class="transition hover:text-cyanNeo">Требования к макетам</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <a href="#customizer" class="rounded-lg bg-cyanNeo px-3.5 py-2 text-xs font-bold text-obsidian transition hover:bg-sky-300 sm:text-sm">
+          Собрать принт
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section id="top" class="neo-grid relative overflow-hidden border-b border-white/10">
+    <div class="mx-auto grid max-w-[1680px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8 lg:py-14">
+      <div class="lg:col-span-7">
+        <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-cyanNeo/30 bg-cyanNeo/10 px-3 py-1 font-mono text-xs text-cyanNeo">
+          <span class="h-1.5 w-1.5 rounded-full bg-cyanNeo"></span>
+          DTF-ПЕЧАТЬ И ОВЕРСАЙЗ ОДЕЖДА // ТАРАЗ
+        </div>
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-5xl lg:leading-[1.1]">
+          Твой принт на оверсайз-базе <span class="text-cyanNeo">Fuboki</span> или на своей одежде
+        </h1>
+        <p class="mt-4 max-w-2xl text-base text-slate-300 sm:text-lg">
+          Студия DTF-печати в Таразе (мкр. Акбулак 1). Плотный оверсайз-крой в наличии, стойкий перенос на любую ткань и печать готовых принтов поштучно или метражом.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#customizer" class="inline-flex items-center justify-center rounded-xl bg-cyanNeo px-5 py-3 text-sm font-bold text-obsidian transition hover:bg-sky-300">
+            Открыть конструктор
+          </a>
+          <a href="#pricing" class="inline-flex items-center justify-center rounded-xl border border-white/15 bg-panel px-5 py-3 text-sm font-semibold text-white transition hover:border-cyanNeo/50">
+            Смотреть цены
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 lg:col-span-5">
+        <div class="rounded-2xl border border-white/10 bg-panel/90 p-4">
+          <div class="font-mono text-xs text-slate-400">01 // БАЗА + ПРИНТ</div>
+          <div class="mt-2 text-2xl font-extrabold text-white">от 13 000 ₸</div>
+          <p class="mt-1 text-xs text-slate-400">Оверсайз футболки, свитшоты и худи в наличии</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-panel/90 p-4">
+          <div class="font-mono text-xs text-slate-400">02 // НА СВОЮ ОДЕЖДУ</div>
+          <div class="mt-2 text-2xl font-extrabold text-cyanNeo">от 1 500 ₸</div>
+          <p class="mt-1 text-xs text-slate-400">Форматы 10×10, 20×20, 30×30 см</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-panel/90 p-4">
+          <div class="font-mono text-xs text-slate-400">03 // МЕТРАЖОМ</div>
+          <div class="mt-2 text-2xl font-extrabold text-white">7 000 ₸</div>
+          <p class="mt-1 text-xs text-slate-400">Рулонная плёнка 30 см × 1 метр</p>
+        </div>
+        <div class="rounded-2xl border border-crimsonNeo/30 bg-panel/90 p-4">
+          <div class="font-mono text-xs text-crimsonNeo">04 // ЭКСПОРТ МАКЕТА</div>
+          <div class="mt-2 text-lg font-extrabold text-white">PNG 300 DPI / SVG</div>
+          <p class="mt-1 text-xs text-slate-400">Готовый макет на прозрачном фоне или в векторе</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Customizer -->
+  <section id="customizer" class="mx-auto max-w-[1680px] px-3 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <div class="mb-6 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+      <div>
+        <div class="font-mono text-xs font-semibold uppercase tracking-widest text-cyanNeo">FUBOKI STUDIO // КОНСТРУКТОР</div>
+        <h2 class="mt-1 text-2xl font-extrabold text-white sm:text-3xl">Примерь принт и рассчитай стоимость</h2>
+      </div>
+      <div class="font-mono text-xs text-slate-400">
+        Поле автоматически подстраивается под ПК, планшет и смартфон
+      </div>
+    </div>
+
+    <!--
+      На смартфонах (< lg):
+      1. Блок выбора основы, цвета и параметров заказа (order-1)
+      2. Крупное адаптивное поле конструктора + инструменты макета (order-2)
+      3. Итоговый расчёт, дисклеймер и кнопки заказа (order-3)
+      На ПК и планшетах (md/lg): удобная 12-колоночная сетка с огромным центральным полем.
+    -->
+    <div class="grid gap-5 md:grid-cols-12 lg:gap-6">
+
+      <!-- БЛОК 1: Выбор основы, цвета и параметров заказа -->
+      <div class="order-1 space-y-5 rounded-2xl border border-white/10 bg-panel p-4 sm:p-5 md:col-span-5 lg:col-span-3">
+        <!-- Garment Type -->
+        <div>
+          <label class="mb-2 block font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">1. Основа (Базовый оверсайз)</label>
+          <div class="grid grid-cols-2 gap-2" id="garment-buttons">
+            <button type="button" data-garment="tee" class="garment-btn rounded-xl border border-cyanNeo bg-cyanNeo/15 px-3 py-2.5 text-left transition">
+              <div class="text-xs font-bold text-white">Футболка оверсайз</div>
+              <div class="font-mono text-[11px] text-cyanNeo">13 000 ₸ с принтом</div>
+            </button>
+            <button type="button" data-garment="sweatshirt" class="garment-btn rounded-xl border border-white/10 bg-card px-3 py-2.5 text-left transition hover:border-white/25">
+              <div class="text-xs font-bold text-white">Свитшот оверсайз</div>
+              <div class="font-mono text-[11px] text-slate-400">16 000 ₸ с принтом</div>
+            </button>
+            <button type="button" data-garment="hoodie" class="garment-btn rounded-xl border border-white/10 bg-card px-3 py-2.5 text-left transition hover:border-white/25">
+              <div class="text-xs font-bold text-white">Худи оверсайз</div>
+              <div class="font-mono text-[11px] text-slate-400">19 000 ₸ с принтом</div>
+            </button>
+            <button type="button" data-garment="byog" class="garment-btn rounded-xl border border-white/10 bg-card px-3 py-2.5 text-left transition hover:border-white/25">
+              <div class="text-xs font-bold text-white">Своя одежда</div>
+              <div class="font-mono text-[11px] text-slate-400">Только печать</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Color & Side -->
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-2 md:grid-cols-1">
+          <div>
+            <label class="mb-2 block font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">2. Цвет (<span id="color-name-label" class="text-white">Чёрный</span>)</label>
+            <div class="flex flex-wrap gap-2.5" id="color-swatches">
+              <button type="button" data-color="#14161B" data-name="Чёрный" class="color-swatch h-9 w-9 rounded-full border-2 border-cyanNeo ring-2 ring-cyanNeo/30" style="background-color:#14161B" title="Чёрный"></button>
+              <button type="button" data-color="#F4F4F2" data-name="Белый" class="color-swatch h-9 w-9 rounded-full border border-white/20" style="background-color:#F4F4F2" title="Белый"></button>
+              <!--
+                ДОПОЛНИТЕЛЬНЫЕ ЦВЕТА ОДЕЖДЫ:
+                Чтобы добавить новый цвет в конструктор, скопируйте строку ниже,
+                поменяйте data-color="#HEX", style="background-color:#HEX" и data-name="Название цвета":
+                <button type="button" data-color="#2B303A" data-name="Графит" class="color-swatch h-9 w-9 rounded-full border border-white/20" style="background-color:#2B303A" title="Графит"></button>
+              -->
+            </div>
+          </div>
+
+          <div>
+            <label class="mb-2 block font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">3. Сторона</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="side-front" class="rounded-xl border border-cyanNeo bg-cyanNeo/15 py-2 text-xs font-bold text-white transition">Грудь</button>
+              <button type="button" id="side-back" class="rounded-xl border border-white/10 bg-card py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25">Спина</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Print Format -->
+        <div>
+          <label class="mb-2 block font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">4. Формат принта</label>
+          <div class="grid grid-cols-2 gap-2" id="format-buttons">
+            <button type="button" data-format="10x10" class="format-btn rounded-xl border border-white/10 bg-card px-3 py-2 text-left transition hover:border-white/25">
+              <div class="text-xs font-bold text-white">10 × 10 см</div>
+              <div class="font-mono text-[11px] text-slate-400">1 500 ₸</div>
+            </button>
+            <button type="button" data-format="20x20" class="format-btn rounded-xl border border-white/10 bg-card px-3 py-2 text-left transition hover:border-white/25">
+              <div class="text-xs font-bold text-white">20 × 20 см</div>
+              <div class="font-mono text-[11px] text-slate-400">2 500 ₸</div>
+            </button>
+            <button type="button" data-format="30x30" class="format-btn rounded-xl border border-cyanNeo bg-cyanNeo/15 px-3 py-2 text-left transition">
+              <div class="text-xs font-bold text-white">30 × 30 см</div>
+              <div class="font-mono text-[11px] text-cyanNeo">3 500 ₸</div>
+            </button>
+            <button type="button" data-format="meter" class="format-btn rounded-xl border border-white/10 bg-card px-3 py-2 text-left transition hover:border-white/25">
+              <div class="text-xs font-bold text-white">30 см × 1 м</div>
+              <div class="font-mono text-[11px] text-slate-400">7 000 ₸</div>
+            </button>
+          </div>
+          <p id="format-hint" class="mt-2 text-[11px] text-slate-400">
+            Базовый принт уже включён в стоимость одежды Fuboki.
+          </p>
+        </div>
+
+        <!-- Order Parameters (Size & Quantity) placed right here so smartphone users pick them BEFORE the canvas -->
+        <div class="space-y-3 border-t border-white/10 pt-4">
+          <div class="font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">5. Параметры заказа</div>
+          <div id="size-block">
+            <label class="mb-1.5 block text-xs text-slate-300">Размер (Оверсайз)</label>
+            <div class="grid grid-cols-5 gap-1.5" id="size-buttons">
+              <button type="button" data-size="S" class="size-btn rounded-lg border border-white/10 bg-card py-1.5 font-mono text-xs text-slate-300">S</button>
+              <button type="button" data-size="M" class="size-btn rounded-lg border border-white/10 bg-card py-1.5 font-mono text-xs text-slate-300">M</button>
+              <button type="button" data-size="L" class="size-btn rounded-lg border border-cyanNeo bg-cyanNeo/15 py-1.5 font-mono text-xs font-bold text-white">L</button>
+              <button type="button" data-size="XL" class="size-btn rounded-lg border border-white/10 bg-card py-1.5 font-mono text-xs text-slate-300">XL</button>
+              <button type="button" data-size="2XL" class="size-btn rounded-lg border border-white/10 bg-card py-1.5 font-mono text-xs text-slate-300">2XL</button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-xs text-slate-300">Количество</span>
+            <div class="flex items-center gap-2 rounded-xl border border-white/15 bg-obsidian px-2 py-1">
+              <button type="button" id="qty-minus" class="h-6 w-6 rounded text-sm font-bold text-slate-300 hover:bg-white/10">−</button>
+              <span id="qty-val" class="w-6 text-center font-mono text-sm font-bold text-white">1</span>
+              <button type="button" id="qty-plus" class="h-6 w-6 rounded text-sm font-bold text-slate-300 hover:bg-white/10">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- БЛОК 2: Адаптивное поле конструктора (ПК / Планшет / Смартфон) -->
+      <div class="order-2 flex flex-col justify-between rounded-2xl border border-white/10 bg-panel p-3 sm:p-5 md:col-span-7 lg:col-span-6 neo-grid">
+        <div class="mb-2 flex w-full items-center justify-between px-1 font-mono text-xs text-slate-300">
+          <span id="stage-label" class="font-semibold text-white">Футболка оверсайз · Грудь</span>
+          <span id="zone-cm-label" class="rounded bg-cyanNeo/15 px-2 py-0.5 text-cyanNeo">Зона: 30 × 30 см</span>
+        </div>
+
+
+
+        <!-- Fluid Responsive Stage Wrapper -->
+        <div id="stage-wrapper" class="canvas-stage-wrapper">
+          <!-- Dynamic SVG Oversize Garment Silhouette (tight viewBox so garment fills stage) -->
+          <svg id="garment-svg" class="garment-svg-layer" viewBox="10 14 380 408" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg"></svg>
+
+          <!-- Meter Roll Background (shown only for 30см х 1м) -->
+          <div id="meter-roll-bg" class="meter-roll-bg hidden">
+            <div class="px-2.5 py-1.5 font-mono text-[10px] text-cyanNeo">DTF ПЛЁНКА // 30 см × 100 см</div>
+          </div>
+
+          <!-- Full Torso / Roll Fabric.js Canvas -->
+          <div id="fabric-overlay" class="fabric-overlay">
+            <canvas id="design-canvas" width="320" height="430"></canvas>
+          </div>
+
+          <!-- Movable Print Zone Frame -->
+          <div id="print-zone-box" class="print-zone-box">
+            <span id="print-zone-handle" class="print-zone-badge" title="Потяни, чтобы переместить рамку">⠿ 30 × 30 см</span>
+          </div>
+        </div>
+
+        <p id="stage-hint" class="mt-2 text-center text-[11px] text-slate-400">
+          Тяните за синий ярлык «⠿», чтобы сдвинуть рамку печати в любое место изделия.
+        </p>
+      </div>
+
+      <!-- БЛОК 3: Загрузка дизайна, шрифта + Итоговый расчёт и заказ -->
+      <div class="order-3 flex flex-col justify-between space-y-5 rounded-2xl border border-white/10 bg-panel p-4 sm:p-5 md:col-span-12 lg:col-span-3">
+        <!-- Upload, Text & Custom Font -->
+        <div class="space-y-3">
+          <label class="block font-mono text-xs font-semibold uppercase tracking-wider text-slate-400">6. Свой принт и шрифт</label>
+          <label class="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-cyanNeo/50 bg-cyanNeo/10 px-4 py-3 text-xs font-bold text-cyanNeo transition hover:bg-cyanNeo/20">
+            <span>Загрузить PNG / JPG / SVG</span>
+            <input id="image-upload" type="file" accept="image/*,.svg" class="hidden" />
+          </label>
+
+          <div class="flex gap-2">
+            <input id="text-input" type="text" placeholder="Надпись (напр. FUBOKI)" class="w-full rounded-xl border border-white/15 bg-obsidian px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-cyanNeo focus:outline-none" />
+            <input id="text-color" type="color" value="#38BDF8" class="h-9 w-10 shrink-0 cursor-pointer rounded-lg border border-white/15 bg-obsidian p-0.5" title="Цвет текста" />
+            <button type="button" id="add-text-btn" class="shrink-0 rounded-xl bg-white/10 px-3 py-2 text-xs font-bold text-white transition hover:bg-white/20">
+              + Текст
+            </button>
+          </div>
+
+          <!-- Custom Font Upload -->
+          <div class="rounded-xl border border-white/10 bg-card/70 p-3">
+            <div class="flex items-center justify-between gap-2">
+              <label class="flex cursor-pointer items-center gap-2 text-xs font-semibold text-cyanNeo hover:underline">
+                <span>Загрузить свой шрифт (.ttf / .otf)</span>
+                <input id="font-upload" type="file" accept=".ttf,.otf,.woff,.woff2" class="hidden" />
+              </label>
+              <span id="active-font-name" class="font-mono text-[10px] text-slate-400">Inter</span>
+            </div>
+
+            <details class="mt-2 text-[11px] text-slate-400">
+              <summary class="cursor-pointer font-medium text-slate-300 hover:text-white">
+                Как загрузить свой шрифт на телефоне или ПК?
+              </summary>
+              <div class="mt-2 space-y-1.5 border-t border-white/10 pt-2 leading-relaxed">
+                <p><strong class="text-slate-200">На телефоне (Android / iPhone):</strong> скачай шрифт с Google Fonts или dafont.com. Если он скачался в архиве <span class="font-mono text-slate-300">.zip</span>, открой «Файлы» и нажми на архив, чтобы распаковать. Затем нажми «Загрузить свой шрифт» выше и выбери файл <span class="font-mono text-slate-300">.ttf</span> или <span class="font-mono text-slate-300">.otf</span> из папки «Загрузки».</p>
+                <p><strong class="text-slate-200">На ПК (Windows / Mac):</strong> распакуй скачанный архив и просто выбери файл шрифта <span class="font-mono text-slate-300">.ttf</span> / <span class="font-mono text-slate-300">.otf</span> — он сразу применится к выделенной надписи и новым текстам.</p>
+              </div>
+            </details>
+          </div>
+
+          <div>
+            <div class="mb-1.5 text-[11px] text-slate-400">Быстрый тест — готовые стикеры Neo-Tokyo:</div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-preset="oni" class="preset-btn rounded-lg border border-white/10 bg-card px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-cyanNeo/50 hover:text-white">+ Штамп FUBOKI</button>
+              <button type="button" data-preset="cyber" class="preset-btn rounded-lg border border-white/10 bg-card px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-cyanNeo/50 hover:text-white">+ Neo-Kanji</button>
+              <button type="button" data-preset="taraz" class="preset-btn rounded-lg border border-white/10 bg-card px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-cyanNeo/50 hover:text-white">+ TARAZ 08</button>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" id="delete-obj-btn" class="flex-1 rounded-lg border border-white/10 bg-card py-1.5 text-xs text-slate-300 hover:border-crimsonNeo/50 hover:text-crimsonNeo">Удалить выбранное</button>
+            <button type="button" id="clear-canvas-btn" class="flex-1 rounded-lg border border-white/10 bg-card py-1.5 text-xs text-slate-300 hover:border-white/30 hover:text-white">Очистить макет</button>
+          </div>
+        </div>
+
+        <!-- Price Summary & Disclaimer -->
+        <div class="space-y-3 border-t border-white/10 pt-4">
+          <div class="rounded-xl border border-cyanNeo/25 bg-obsidian p-4">
+            <div class="flex items-center justify-between text-xs text-slate-400">
+              <span id="summary-item-label">Футболка оверсайз (L)</span>
+              <span id="summary-base-price" class="font-mono text-slate-200">13 000 ₸</span>
+            </div>
+            <div class="mt-3 flex items-baseline justify-between border-t border-white/10 pt-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ориентировочно</span>
+              <span id="total-price" class="font-mono text-2xl font-extrabold text-cyanNeo">13 000 ₸</span>
+            </div>
+            <p class="mt-2.5 border-t border-white/10 pt-2.5 text-[11px] leading-relaxed text-slate-400">
+              Окончательная цена изготовления может варьироваться от количества и размеров принтов на изделии ввиду особенности нанесения широкоформатных принтов. Свяжитесь с менеджером для уточнения окончательной цены.
+            </p>
+          </div>
+
+          <!-- Send Order -->
+          <div class="space-y-2">
+            <a id="whatsapp-order-btn" href="#" target="_blank" rel="noopener noreferrer" class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-3 text-sm font-bold text-obsidian transition hover:bg-emerald-400">
+              Заказать в WhatsApp
+            </a>
+            <div class="grid grid-cols-2 gap-2">
+              <a href="https://t.me/+77072346292" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center rounded-xl border border-cyanNeo/40 bg-cyanNeo/10 px-3 py-2.5 text-xs font-bold text-cyanNeo transition hover:bg-cyanNeo/20">
+                Telegram
+              </a>
+              <button type="button" id="copy-order-btn" class="rounded-xl border border-white/15 bg-card px-3 py-2.5 text-xs font-semibold text-white transition hover:border-white/30">
+                Копировать текст
+              </button>
+            </div>
+          </div>
+
+          <!-- Export Print-Ready Files -->
+          <div class="border-t border-white/10 pt-3">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-slate-400">Файлы для печати</span>
+              <span class="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-cyanNeo">300 DPI / SVG</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="export-png-btn" class="rounded-xl border border-white/15 bg-card px-2.5 py-2 text-xs font-semibold text-white transition hover:border-cyanNeo/50">
+                PNG без фона
+              </button>
+              <button type="button" id="export-svg-btn" class="rounded-xl border border-white/15 bg-card px-2.5 py-2 text-xs font-semibold text-white transition hover:border-cyanNeo/50">
+                SVG (вектор)
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Pricing Table -->
+  <section id="pricing" class="border-t border-white/10 bg-panel/40">
+    <div class="mx-auto max-w-[1680px] px-4 py-12 sm:px-6 lg:px-8">
+      <div class="mb-8">
+        <div class="font-mono text-xs font-semibold uppercase tracking-widest text-cyanNeo">ПРАЙС-ЛИСТ // FUBOKI</div>
+        <h2 class="mt-1 text-2xl font-extrabold text-white sm:text-3xl">Базовые расценки</h2>
+      </div>
+
+      <div class="grid gap-6 lg:grid-cols-2">
+        <!-- Apparel with prints -->
+        <div class="rounded-2xl border border-white/10 bg-panel p-6">
+          <h3 class="text-lg font-bold text-white">Базовая оверсайз-одежда с принтами</h3>
+          <p class="mt-1 text-xs text-slate-400">В стоимость входит базовое изделие в наличии и DTF-принт</p>
+          <div class="mt-5 space-y-3">
+            <div class="flex items-center justify-between rounded-xl border border-white/5 bg-card px-4 py-3">
+              <div>
+                <div class="text-sm font-bold text-white">Футболка оверсайз</div>
+                <div class="text-xs text-slate-400">Плотный хлопок, свободный крой</div>
+              </div>
+              <div class="font-mono text-lg font-extrabold text-cyanNeo">13 000 ₸</div>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-white/5 bg-card px-4 py-3">
+              <div>
+                <div class="text-sm font-bold text-white">Свитшот оверсайз</div>
+                <div class="text-xs text-slate-400">Качественный футер, держит форму</div>
+              </div>
+              <div class="font-mono text-lg font-extrabold text-cyanNeo">16 000 ₸</div>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-white/5 bg-card px-4 py-3">
+              <div>
+                <div class="text-sm font-bold text-white">Худи оверсайз</div>
+                <div class="text-xs text-slate-400">Глубокий капюшон, плотная ткань</div>
+              </div>
+              <div class="font-mono text-lg font-extrabold text-cyanNeo">19 000 ₸</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Print formats -->
+        <div class="rounded-2xl border border-white/10 bg-panel p-6">
+          <h3 class="text-lg font-bold text-white">DTF-печать по форматам и нанесение</h3>
+          <p class="mt-1 text-xs text-slate-400">Печатаем на вашей одежде или отдаём готовой плёнкой</p>
+          <div class="mt-5 space-y-3">
+            <div class="flex items-center justify-between rounded-xl border border-white/5 bg-card px-4 py-3">
+              <div>
+                <div class="text-sm font-bold text-white">Формат 10 × 10 см</div>
+                <div class="text-xs text-slate-400">Логотип на грудь, рукав или шею</div>
+              </div>
+              <div class="font-mono text-lg font-extrabold text-white">1 500 ₸</div>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-white/5 bg-card px-4 py-3">
+              <div>
+                <div class="text-sm font-bold text-white">Формат 20 × 20 см</div>
+                <div class="text-xs text-slate-400">Средний принт на грудь</div>
+              </div>
+              <div class="font-mono text-lg font-extrabold text-white">2 500 ₸</div>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-white/5 bg-card px-4 py-3">
+              <div>
+                <div class="text-sm font-bold text-white">Формат 30 × 30 см</div>
+                <div class="text-xs text-slate-400">Крупный принт на грудь или спину</div>
+              </div>
+              <div class="font-mono text-lg font-extrabold text-white">3 500 ₸</div>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-cyanNeo/30 bg-cyanNeo/5 px-4 py-3">
+              <div>
+                <div class="text-sm font-bold text-white">Метражом: 30 см × 1 метр</div>
+                <div class="text-xs text-slate-400">Для брендов, мерча и нескольких принтов на одном листе</div>
+              </div>
+              <div class="font-mono text-lg font-extrabold text-cyanNeo">7 000 ₸</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="mt-5 rounded-xl border border-white/10 bg-panel px-4 py-3 text-xs text-slate-400">
+        * Окончательная цена изготовления может варьироваться от количества и размеров принтов на изделии ввиду особенности нанесения широкоформатных принтов. Свяжитесь с менеджером для уточнения окончательной цены.
+      </p>
+    </div>
+  </section>
+
+  <!-- Tech Specs -->
+  <section id="specs" class="border-t border-white/10">
+    <div class="mx-auto max-w-[1680px] px-4 py-10 sm:px-6 lg:px-8">
+      <div class="grid gap-4 md:grid-cols-3">
+        <div class="rounded-2xl border border-white/10 bg-panel p-5">
+          <div class="font-mono text-xs text-cyanNeo">FORMAT // PNG 300 DPI</div>
+          <h4 class="mt-2 text-sm font-bold text-white">Прозрачный фон</h4>
+          <p class="mt-1 text-xs text-slate-400">Для идеальной печати отправляйте PNG без фона в реальном размере. Конструктор выше сохраняет макет именно так.</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-panel p-5">
+          <div class="font-mono text-xs text-cyanNeo">VECTOR // SVG</div>
+          <h4 class="mt-2 text-sm font-bold text-white">Векторные макеты</h4>
+          <p class="mt-1 text-xs text-slate-400">Принимаем готовые векторные макеты и шрифты в кривых. Конструктор также выгружает чистый векторный файл SVG.</p>
+        </div>
+        <div class="rounded-2xl border border-white/10 bg-panel p-5">
+          <div class="font-mono text-xs text-cyanNeo">LOCATION // TARAZ</div>
+          <h4 class="mt-2 text-sm font-bold text-white">Самовывоз и примерка</h4>
+          <p class="mt-1 text-xs text-slate-400">г. Тараз, мкр. Акбулак 1. Напишите нам в WhatsApp или Telegram перед визитом, чтобы обсудить макет и время.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-white/10 bg-panel/60">
+    <div class="mx-auto flex max-w-[1680px] flex-col items-start justify-between gap-4 px-4 py-8 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <div>
+        <div class="text-base font-extrabold tracking-wider text-white">FUBOKI <span class="font-mono text-xs font-normal text-cyanNeo">// DTF STUDIO</span></div>
+        <div class="mt-1 text-xs text-slate-400">г. Тараз, мкр. Акбулак 1 · +7 707 234 62 92</div>
+      </div>
+      <div class="flex flex-wrap gap-3">
+        <a id="footer-wa" href="https://wa.me/77072346292?text=%D0%90%D1%81%D1%81%D0%B0%D0%BB%D0%B0%D0%BC%20%D1%83%D0%B0%D0%BB%D0%B5%D0%B9%D0%BA%D1%83%D0%BC%2C%20%D1%85%D0%BE%D1%87%D1%83%20%D0%B7%D0%B0%D0%BA%D0%B0%D0%B7%D0%B0%D1%82%D1%8C%20%D0%BF%D1%80%D0%B8%D0%BD%D1%82%D1%8B" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-3 py-1.5 text-xs font-semibold text-emerald-400 hover:bg-emerald-500/20">WhatsApp</a>
+        <a href="https://t.me/+77072346292" target="_blank" rel="noopener noreferrer" class="rounded-lg border border-cyanNeo/40 bg-cyanNeo/10 px-3 py-1.5 text-xs font-semibold text-cyanNeo hover:bg-cyanNeo/20">Telegram</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const PHONE = '77072346292';
+    const GREETING = 'Ассалам уалейкум, хочу заказать принты';
+
+    const GARMENTS = {
+      tee: { name: 'Футболка оверсайз', price: 13000 },
+      sweatshirt: { name: 'Свитшот оверсайз', price: 16000 },
+      hoodie: { name: 'Худи оверсайз', price: 19000 },
+      byog: { name: 'Своя одежда клиента', price: 0 }
+    };
+
+    // Scale ratios relative to the responsive stage width so the print frame adapts on PC, tablet & smartphone
+    const FORMATS = {
+      '10x10': { label: '10 × 10 см', price: 1500, ratioW: 0.18, ratioH: 0.18 },
+      '20x20': { label: '20 × 20 см', price: 2500, ratioW: 0.29, ratioH: 0.29 },
+      '30x30': { label: '30 × 30 см', price: 3500, ratioW: 0.41, ratioH: 0.41 },
+      'meter': { label: '30 см × 1 метр (метраж)', price: 7000, ratioW: 0.54, ratioH: 0.84 }
+    };
+
+    const state = {
+      garment: 'tee',
+      color: '#14161B',
+      colorName: 'Чёрный',
+      side: 'front',
+      format: '30x30',
+      posPreset: 'center',
+      size: 'L',
+      qty: 1,
+      customFont: 'Inter',
+      savedSides: { front: null, back: null }
+    };
+
+    const canvas = new fabric.Canvas('design-canvas', {
+      preserveObjectStacking: true,
+      backgroundColor: 'transparent'
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function formatKZT(num) {
+      return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₸';
+    }
+
+    function renderGarmentSVG() {
+      const svg = document.getElementById('garment-svg');
+      const rollBg = document.getElementById('meter-roll-bg');
+
+      if (state.format === 'meter') {
+        svg.style.display = 'none';
+        rollBg.classList.remove('hidden');
+        return;
+      }
+
+      svg.style.display = 'block';
+      rollBg.classList.add('hidden');
+
+      const fill = state.color;
+      const stroke = state.color === '#F4F4F2' ? '#B9B9B2' : '#3A4150';
+      const isBack = state.side === 'back';
+
+      let shape = '';
+      if (state.garment === 'tee' || state.garment === 'byog') {
+        const neck = isBack
+          ? '<path d="M156 54 Q200 66 244 54" stroke="' + stroke + '" stroke-width="2.5" fill="none"/>'
+          : '<path d="M156 54 Q200 84 244 54" stroke="' + stroke + '" stroke-width="2.5" fill="none"/><path d="M152 58 Q200 92 248 58" stroke="' + stroke + '" stroke-width="1.2" fill="none"/>';
+        shape = `
+          <path d="M156 54 L94 72 L18 148 L64 206 L102 168 L102 412 L298 412 L298 168 L336 206 L382 148 L306 72 L244 54 Q200 72 156 54 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+          ${neck}
+          <line x1="94" y1="72" x2="102" y2="168" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <line x1="306" y1="72" x2="298" y2="168" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <line x1="102" y1="400" x2="298" y2="400" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="4 4"/>
+        `;
+      } else if (state.garment === 'sweatshirt') {
+        const neck = isBack
+          ? '<path d="M152 56 Q200 68 248 56" stroke="' + stroke + '" stroke-width="3" fill="none"/>'
+          : '<path d="M152 56 Q200 88 248 56" stroke="' + stroke + '" stroke-width="3" fill="none"/><path d="M148 62 Q200 96 252 62" stroke="' + stroke + '" stroke-width="1.2" fill="none"/>';
+        shape = `
+          <path d="M152 56 L90 76 L16 226 L56 248 L100 156 L100 412 L300 412 L300 156 L344 248 L384 226 L310 76 L248 56 Q200 72 152 56 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+          ${neck}
+          <line x1="90" y1="76" x2="100" y2="156" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <line x1="310" y1="76" x2="300" y2="156" stroke="${stroke}" stroke-width="1.2" stroke-dasharray="3 4"/>
+          <rect x="100" y="388" width="200" height="24" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+        `;
+      } else if (state.garment === 'hoodie') {
+        const hood = isBack
+          ? '<path d="M148 64 Q200 16 252 64 Q232 112 200 116 Q168 112 148 64 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5"/>'
+          : '<path d="M150 60 Q200 20 250 60 Q228 92 200 94 Q172 92 150 60 Z" fill="' + fill + '" stroke="' + stroke + '" stroke-width="2.5"/><line x1="186" y1="88" x2="186" y2="128" stroke="' + stroke + '" stroke-width="2"/><line x1="214" y1="88" x2="214" y2="128" stroke="' + stroke + '" stroke-width="2"/>';
+        const pocket = isBack ? '' : '<path d="M138 318 L262 318 L276 376 L124 376 Z" fill="none" stroke="' + stroke + '" stroke-width="1.5"/>';
+        shape = `
+          <path d="M150 60 L88 80 L14 234 L54 256 L98 162 L98 414 L302 414 L302 162 L346 256 L386 234 L312 80 L250 60 Z" fill="${fill}" stroke="${stroke}" stroke-width="2.5" stroke-linejoin="round"/>
+          ${hood}
+          ${pocket}
+          <rect x="98" y="390" width="204" height="24" rx="2" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+        `;
+      }
+      svg.innerHTML = shape;
+    }
+
+    function setPrintZonePosition(pos) {
+      state.posPreset = pos;
+      const box = document.getElementById('print-zone-box');
+      const wrapper = document.getElementById('stage-wrapper');
+      const wW = wrapper.clientWidth || 500;
+      const wH = wrapper.clientHeight || 510;
+      const boxW = box.offsetWidth;
+      const boxH = box.offsetHeight;
+
+      let left = (wW - boxW) / 2;
+      let top = wH * 0.28;
+
+      if (pos === 'center') {
+        left = (wW - boxW) / 2;
+        top = Math.max(wH * 0.18, wH * 0.49 - boxH / 2);
+      } else if (pos === 'left-chest') {
+        left = Math.min(wW - boxW - 16, wW * 0.52);
+        top = wH * 0.23;
+      } else if (pos === 'right-chest') {
+        left = Math.max(16, wW * 0.48 - boxW);
+        top = wH * 0.23;
+      } else if (pos === 'bottom') {
+        left = (wW - boxW) / 2;
+        top = Math.max(wH * 0.22, wH * 0.84 - boxH);
+      }
+
+      box.style.left = Math.round(left) + 'px';
+      box.style.top = Math.round(top) + 'px';
+
+      document.querySelectorAll('.pos-btn').forEach(b => {
+        const active = b.dataset.pos === pos;
+        b.className = active
+          ? 'pos-btn rounded-lg border border-cyanNeo bg-cyanNeo/15 py-1 text-[11px] font-semibold text-white'
+          : 'pos-btn rounded-lg border border-white/10 bg-card py-1 text-[11px] text-slate-300 hover:border-white/25';
+      });
+    }
+
+    function updatePrintZone() {
+      const fmt = FORMATS[state.format];
+      const box = document.getElementById('print-zone-box');
+      const handle = document.getElementById('print-zone-handle');
+      const wrapper = document.getElementById('stage-wrapper');
+      const wW = wrapper.clientWidth || 520;
+      const wH = wrapper.clientHeight || 530;
+
+      const isMeter = state.format === 'meter';
+      
+      const prevW = canvas.getWidth() || 320;
+
+      if (isMeter) {
+        const rollW = Math.round(wW * fmt.ratioW);
+        const rollH = Math.round(wH * fmt.ratioH);
+        canvas.setWidth(rollW);
+        canvas.setHeight(rollH);
+        document.getElementById('fabric-overlay').style.top = '50%';
+        box.style.width = rollW + 'px';
+        box.style.height = rollH + 'px';
+        box.style.left = Math.round((wW - rollW) / 2) + 'px';
+        box.style.top = Math.round((wH - rollH) / 2) + 'px';
+        handle.textContent = '30 см × 100 см (метраж)';
+        document.getElementById('stage-hint').textContent = 'Режим метража: разместите несколько принтов на рулонной плёнке 30 см × 1 м.';
+      } else {
+        const cW = Math.round(wW * 0.49);
+        const cH = Math.round(wH * 0.68);
+        canvas.setWidth(cW);
+        canvas.setHeight(cH);
+        document.getElementById('fabric-overlay').style.top = '53%';
+
+        const boxW = Math.round(wW * fmt.ratioW);
+        const boxH = Math.round(wW * fmt.ratioH);
+        box.style.width = boxW + 'px';
+        box.style.height = boxH + 'px';
+        handle.textContent = '⠿ ' + fmt.label;
+        setPrintZonePosition(state.posPreset || 'center');
+        document.getElementById('stage-hint').textContent = 'Тяните за синий ярлык «⠿», чтобы сдвинуть рамку печати в любое место изделия.';
+      }
+
+      // Scale objects proportionally when viewport resizes
+      const newW = canvas.getWidth();
+      if (prevW > 0 && Math.abs(newW - prevW) > 4 && canvas.getObjects().length > 0) {
+        const ratio = newW / prevW;
+        canvas.getObjects().forEach(obj => {
+          obj.scaleX *= ratio;
+          obj.scaleY *= ratio;
+          obj.left *= ratio;
+          obj.top *= ratio;
+          obj.setCoords();
+        });
+      }
+
+      canvas.renderAll();
+      document.getElementById('zone-cm-label').textContent = 'Зона: ' + fmt.label;
+    }
+
+    // Dragging the print-zone-box by its top badge handle
+    (function enableFrameDrag() {
+      const handle = document.getElementById('print-zone-handle');
+      const box = document.getElementById('print-zone-box');
+      const wrapper = document.getElementById('stage-wrapper');
+      let dragging = false;
+      let startX = 0, startY = 0, origLeft = 0, origTop = 0;
+
+      function onStart(clientX, clientY) {
+        if (state.format === 'meter') return;
+        dragging = true;
+        startX = clientX;
+        startY = clientY;
+        origLeft = parseInt(box.style.left, 10) || 0;
+        origTop = parseInt(box.style.top, 10) || 0;
+      }
+
+      function onMove(clientX, clientY) {
+        if (!dragging) return;
+        const maxLeft = (wrapper.clientWidth || 520) - box.offsetWidth;
+        const maxTop = (wrapper.clientHeight || 530) - box.offsetHeight;
+        const nextLeft = Math.max(4, Math.min(maxLeft - 4, origLeft + (clientX - startX)));
+        const nextTop = Math.max(26, Math.min(maxTop - 4, origTop + (clientY - startY)));
+        box.style.left = Math.round(nextLeft) + 'px';
+        box.style.top = Math.round(nextTop) + 'px';
+      }
+
+      function onEnd() {
+        dragging = false;
+      }
+
+      handle.addEventListener('mousedown', (e) => {
+        e.preventDefault();
+        onStart(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => onMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onEnd);
+
+      handle.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (dragging && e.touches[0]) onMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      window.addEventListener('touchend', onEnd);
+    })();
+
+    function updateSummary() {
+      const g = GARMENTS[state.garment];
+      const f = FORMATS[state.format];
+      const isBYOG = state.garment === 'byog';
+      const isMeter = state.format === 'meter';
+
+      document.getElementById('stage-label').textContent = isMeter
+        ? 'Рулон DTF · 30 см × 1 метр'
+        : g.name + ' · ' + (state.side === 'front' ? 'Грудь' : 'Спина');
+
+      const sizeBlock = document.getElementById('size-block');
+      sizeBlock.style.opacity = (isBYOG || isMeter) ? '0.45' : '1';
+
+      let unitPrice = 0;
+
+      if (isMeter) {
+        unitPrice = f.price;
+        document.getElementById('summary-item-label').textContent = 'Метраж 30 см × 1 м';
+        document.getElementById('summary-base-price').textContent = formatKZT(unitPrice);
+        document.getElementById('format-hint').textContent = 'Печать рулоном без одежды. Одежда убрана из конструктора.';
+      } else if (isBYOG) {
+        unitPrice = f.price;
+        document.getElementById('summary-item-label').textContent = 'Печать ' + f.label;
+        document.getElementById('summary-base-price').textContent = formatKZT(unitPrice);
+        document.getElementById('format-hint').textContent = 'Нанесение на вашу одежду по выбранному формату.';
+      } else {
+        unitPrice = g.price;
+        document.getElementById('summary-item-label').textContent = g.name + ' (' + state.size + ')';
+        document.getElementById('summary-base-price').textContent = formatKZT(unitPrice);
+        document.getElementById('format-hint').textContent = 'Базовый принт уже включён в стоимость одежды Fuboki.';
+      }
+
+      const total = unitPrice * state.qty;
+      document.getElementById('total-price').textContent = formatKZT(total);
+
+      const orderText = buildOrderText(total);
+      document.getElementById('whatsapp-order-btn').href =
+        'https://wa.me/' + PHONE + '?text=' + encodeURIComponent(orderText);
+    }
+
+    function buildOrderText(total) {
+      const g = GARMENTS[state.garment];
+      const f = FORMATS[state.format];
+      if (state.format === 'meter') {
+        return [
+          GREETING + '!',
+          '— Формат: Метражом 30 см × 1 метр',
+          '— Количество: ' + state.qty + ' м',
+          '— Ориентировочная сумма: ' + formatKZT(total)
+        ].join('\n');
+      }
+      return [
+        GREETING + '!',
+        '— Основа: ' + g.name,
+        state.garment !== 'byog' ? '— Цвет: ' + state.colorName + ', Размер: ' + state.size : '— Изделие клиента',
+        '— Формат принта: ' + f.label,
+        '— Основная сторона: ' + (state.side === 'front' ? 'Грудь' : 'Спина'),
+        '— Количество: ' + state.qty + ' шт.',
+        '— Ориентировочная сумма: ' + formatKZT(total)
+      ].join('\n');
+    }
+
+    // Event bindings
+    document.querySelectorAll('.garment-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.garment = btn.dataset.garment;
+        if (state.format === 'meter') {
+          state.format = '30x30';
+          document.querySelectorAll('.format-btn').forEach(b => {
+            const active = b.dataset.format === '30x30';
+            b.className = active
+              ? 'format-btn rounded-xl border border-cyanNeo bg-cyanNeo/15 px-3 py-2 text-left transition'
+              : 'format-btn rounded-xl border border-white/10 bg-card px-3 py-2 text-left transition hover:border-white/25';
+          });
+          updatePrintZone();
+        }
+        document.querySelectorAll('.garment-btn').forEach(b => {
+          b.className = 'garment-btn rounded-xl border border-white/10 bg-card px-3 py-2.5 text-left transition hover:border-white/25';
+        });
+        btn.className = 'garment-btn rounded-xl border border-cyanNeo bg-cyanNeo/15 px-3 py-2.5 text-left transition';
+        renderGarmentSVG();
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll('.color-swatch').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.color = btn.dataset.color;
+        state.colorName = btn.dataset.name;
+        document.getElementById('color-name-label').textContent = state.colorName;
+        document.querySelectorAll('.color-swatch').forEach(b => {
+          b.className = 'color-swatch h-9 w-9 rounded-full border border-white/20';
+        });
+        btn.className = 'color-swatch h-9 w-9 rounded-full border-2 border-cyanNeo ring-2 ring-cyanNeo/30';
+        renderGarmentSVG();
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll('.pos-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setPrintZonePosition(btn.dataset.pos);
+      });
+    });
+
+    function switchSide(newSide) {
+      if (state.side === newSide) return;
+      state.savedSides[state.side] = canvas.toJSON();
+      state.side = newSide;
+      canvas.clear();
+      if (state.savedSides[newSide]) {
+        canvas.loadFromJSON(state.savedSides[newSide], () => canvas.renderAll());
+      }
+      const frontBtn = document.getElementById('side-front');
+      const backBtn = document.getElementById('side-back');
+      if (newSide === 'front') {
+        frontBtn.className = 'rounded-xl border border-cyanNeo bg-cyanNeo/15 py-2 text-xs font-bold text-white transition';
+        backBtn.className = 'rounded-xl border border-white/10 bg-card py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25';
+      } else {
+        backBtn.className = 'rounded-xl border border-cyanNeo bg-cyanNeo/15 py-2 text-xs font-bold text-white transition';
+        frontBtn.className = 'rounded-xl border border-white/10 bg-card py-2 text-xs font-semibold text-slate-300 transition hover:border-white/25';
+      }
+      renderGarmentSVG();
+      updateSummary();
+    }
+
+    document.getElementById('side-front').addEventListener('click', () => switchSide('front'));
+    document.getElementById('side-back').addEventListener('click', () => switchSide('back'));
+
+    document.querySelectorAll('.format-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.format = btn.dataset.format;
+        document.querySelectorAll('.format-btn').forEach(b => {
+          b.className = 'format-btn rounded-xl border border-white/10 bg-card px-3 py-2 text-left transition hover:border-white/25';
+        });
+        btn.className = 'format-btn rounded-xl border border-cyanNeo bg-cyanNeo/15 px-3 py-2 text-left transition';
+        renderGarmentSVG();
+        updatePrintZone();
+        updateSummary();
+      });
+    });
+
+    document.querySelectorAll('.size-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.size = btn.dataset.size;
+        document.querySelectorAll('.size-btn').forEach(b => {
+          b.className = 'size-btn rounded-lg border border-white/10 bg-card py-1.5 font-mono text-xs text-slate-300';
+        });
+        btn.className = 'size-btn rounded-lg border border-cyanNeo bg-cyanNeo/15 py-1.5 font-mono text-xs font-bold text-white';
+        updateSummary();
+      });
+    });
+
+    document.getElementById('qty-minus').addEventListener('click', () => {
+      if (state.qty > 1) {
+        state.qty--;
+        document.getElementById('qty-val').textContent = state.qty;
+        updateSummary();
+      }
+    });
+    document.getElementById('qty-plus').addEventListener('click', () => {
+      state.qty++;
+      document.getElementById('qty-val').textContent = state.qty;
+      updateSummary();
+    });
+
+    // Image Upload
+    document.getElementById('image-upload').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        fabric.Image.fromURL(ev.target.result, (img) => {
+          const maxDim = canvas.width * 0.65;
+          const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+          img.scale(scale);
+          img.set({
+            left: canvas.width / 2,
+            top: canvas.height / 2,
+            originX: 'center',
+            originY: 'center',
+            cornerColor: '#38BDF8',
+            borderColor: '#38BDF8',
+            transparentCorners: false
+          });
+          canvas.add(img);
+          canvas.setActiveObject(img);
+          canvas.renderAll();
+          showToast('Макет загружен');
+        });
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    // Custom Font Upload
+    document.getElementById('font-upload').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const buffer = await file.arrayBuffer();
+        const cleanName = 'CustomFont_' + Date.now();
+        const fontFace = new FontFace(cleanName, buffer);
+        await fontFace.load();
+        document.fonts.add(fontFace);
+        state.customFont = cleanName;
+        const shortFileName = file.name.replace(/\.(ttf|otf|woff2?)$/i, '').slice(0, 18);
+        document.getElementById('active-font-name').textContent = shortFileName;
+
+        const active = canvas.getActiveObject();
+        if (active && (active.type === 'i-text' || active.type === 'text')) {
+          active.set('fontFamily', cleanName);
+          canvas.renderAll();
+        }
+        showToast('Шрифт «' + shortFileName + '» загружен');
+      } catch (err) {
+        showToast('Не удалось прочитать файл шрифта');
+      }
+      e.target.value = '';
+    });
+
+    // Add Text
+    document.getElementById('add-text-btn').addEventListener('click', () => {
+      const raw = document.getElementById('text-input').value.trim() || 'FUBOKI';
+      const color = document.getElementById('text-color').value;
+      const txt = new fabric.IText(raw, {
+        left: canvas.width / 2,
+        top: canvas.height / 2,
+        originX: 'center',
+        originY: 'center',
+        fontFamily: state.customFont,
+        fontWeight: '800',
+        fontSize: Math.max(22, Math.round(canvas.width * 0.09)),
+        fill: color,
+        cornerColor: '#38BDF8',
+        borderColor: '#38BDF8',
+        transparentCorners: false
+      });
+      canvas.add(txt);
+      canvas.setActiveObject(txt);
+      canvas.renderAll();
+    });
+
+    // Preset Neo-Tokyo stickers
+    const PRESETS = {
+      oni: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect x="14" y="14" width="172" height="172" rx="18" fill="none" stroke="#F43F5E" stroke-width="8"/><text x="100" y="92" text-anchor="middle" fill="#F4F7FB" font-family="sans-serif" font-weight="800" font-size="34">FUBOKI</text><text x="100" y="132" text-anchor="middle" fill="#38BDF8" font-family="monospace" font-weight="700" font-size="18">NEO // TARAZ</text></svg>`,
+      cyber: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="82" fill="none" stroke="#38BDF8" stroke-width="6" stroke-dasharray="16 8"/><text x="100" y="114" text-anchor="middle" fill="#38BDF8" font-family="sans-serif" font-weight="800" font-size="64">吹雪</text></svg>`,
+      taraz: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 120"><rect x="6" y="6" width="208" height="108" fill="#08090D" stroke="#38BDF8" stroke-width="5"/><text x="110" y="56" text-anchor="middle" fill="#F4F7FB" font-family="monospace" font-weight="700" font-size="28">TARAZ // 08</text><text x="110" y="88" text-anchor="middle" fill="#F43F5E" font-family="monospace" font-weight="700" font-size="16">DTF STUDIO</text></svg>`
+    };
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const svgStr = PRESETS[btn.dataset.preset];
+        fabric.loadSVGFromString(svgStr, (objects, options) => {
+          const group = fabric.util.groupSVGElements(objects, options);
+          const scale = Math.min((canvas.width * 0.55) / group.width, (canvas.height * 0.55) / group.height);
+          group.scale(scale);
+          group.set({
+            left: canvas.width / 2,
+            top: canvas.height / 2,
+            originX: 'center',
+            originY: 'center',
+            cornerColor: '#38BDF8',
+            borderColor: '#38BDF8',
+            transparentCorners: false
+          });
+          canvas.add(group);
+          canvas.setActiveObject(group);
+          canvas.renderAll();
+        });
+      });
+    });
+
+    document.getElementById('delete-obj-btn').addEventListener('click', () => {
+      const active = canvas.getActiveObject();
+      if (active) {
+        canvas.remove(active);
+        canvas.discardActiveObject().renderAll();
+      }
+    });
+
+    document.getElementById('clear-canvas-btn').addEventListener('click', () => {
+      canvas.clear();
+      canvas.renderAll();
+      showToast('Макет очищен');
+    });
+
+    // Copy order text
+    document.getElementById('copy-order-btn').addEventListener('click', () => {
+      const totalText = document.getElementById('total-price').textContent.replace(/[^\d]/g, '');
+      const text = buildOrderText(parseInt(totalText, 10) || 0);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Заявка скопирована'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Заявка скопирована');
+      }
+    });
+
+    // Export high-res transparent PNG (300 DPI equivalent scale)
+    document.getElementById('export-png-btn').addEventListener('click', () => {
+      if (canvas.getObjects().length === 0) {
+        showToast('Сначала добавьте принт на макет');
+        return;
+      }
+      canvas.discardActiveObject().renderAll();
+      const multiplier = Math.max(4, Math.round(2400 / canvas.width));
+      const dataURL = canvas.toDataURL({
+        format: 'png',
+        multiplier: multiplier
+      });
+      const link = document.createElement('a');
+      link.download = `fuboki-print-${state.format}-${state.side}-300dpi.png`;
+      link.href = dataURL;
+      link.click();
+      showToast('PNG без фона сохранён');
+    });
+
+    // Export SVG vector
+    document.getElementById('export-svg-btn').addEventListener('click', () => {
+      if (canvas.getObjects().length === 0) {
+        showToast('Сначала добавьте принт на макет');
+        return;
+      }
+      canvas.discardActiveObject().renderAll();
+      const svgContent = canvas.toSVG();
+      const blob = new Blob([svgContent], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = `fuboki-vector-${state.format}-${state.side}.svg`;
+      link.href = url;
+      link.click();
+      URL.revokeObjectURL(url);
+      showToast('SVG сохранён');
+    });
+
+    // Dynamic viewport adaptation for PC, tablet, and smartphone screens
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        updatePrintZone();
+      }, 80);
+    });
+
+    // Init
+    renderGarmentSVG();
+    updatePrintZone();
+    updateSummary();
+  </script>
+</body>
+</html>
