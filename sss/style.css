@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Цифровая Система Лидогенерации | [Ваше Название]</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Подключение иконок, например, FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- ========================================= -->
+    <!-- 1. СЕКЦИЯ 1: ГЛАВНЫЙ КРЮЧОК (HERO SECTION) -->
+    <!-- ========================================= -->
+    <header id="hero-section" class="hero-container">
+        <div class="container">
+            <h1 class="main-headline">Ваш бизнес не может ждать. Мы возвращаем горячих клиентов, пока конкуренты отдыхают.</h1>
+            <p class="sub-headline">Не дайте сезонному обвалу украсть ваши деньги. Создаем цифровые системы, которые работают 24/7 и приносят оплаченные лиды.</p>
+            
+            <!-- Основной CTA / Калькулятор -->
+            <div class="calculator-card">
+                <h3>📊 Аудит потерь лидов: Как много вы теряете прямо сейчас?</h3>
+                <div class="calculator-container">
+                    <!-- Тут будет интерактивный калькулятор -->
+                    <div class="calculator-input">
+                        <label for="loss-area">Площадь рынка (ТНГ):</label>
+                        <input type="number" id="loss-area" value="1000000">
+                    </div>
+                    <button id="calculate-button" class="cta-main">ПОСЧИТАТЬ МОИ ПОТЕРЬИ</button>
+                </div>
+                <p class="promise">Начать можно с бесплатного аудита в WhatsApp.</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- ========================================= -->
+    <!-- 2. СЕКЦИЯ ПАНИКИ (БОЛЬ) -->
+    <!-- ========================================= -->
+    <section id="pain-points" class="section-bg">
+        <div class="container">
+            <h2>🚫 Вы теряете деньги по трем причинам, которые вам неизвестны.</h2>
+            <div class="pain-grid">
+                <div class="pain-block">
+                    <i class="fas fa-clock"></i>
+                    <h3>1. Проблема времени (Потеря реакции)</h3>
+                    <p>Самые дорогие лиды уходят в момент хаоса. Мы останавливаем этот таймер.</p>
+                </div>
+                <div class="pain-block">
+                    <i class="fas fa-puzzle-piece"></i>
+                    <h3>2. Проблема системы (Отсутствие прозрачности)</h3>
+                    <p>Когда нет схемы, все усилия "в облаках". Мы даем прозрачный маршрут денег.</p>
+                </div>
+                <div class="pain-block">
+                    <i class="fas fa-dollar-sign"></i>
+                    <h3>3. Проблема недоверия (Невидимые расходы)</h3>
+                    <p>Клиент боится платить или ему говорят, что "потом". Мы устраняем эти страхи на первом шаге.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================= -->
+    <!-- 3. СЕКЦИЯ О НАС (ЭКСПЕРТИЗА) -->
+    <!-- ========================================= -->
+    <section id="about-me" class="section-bg">
+        <div class="container about-flex">
+            <div class="text-content">
+                <h3>👤 Кто я? Я не подрядчик. Я ваш финансовый стратег.</h3>
+                <p>Я не продаю красивые картинки. Я продаю **рабочий, измеримый, автоматизированный поток денег**.</p>
+                <p>Моя задача — создать для вас Цифровую Систему Лидогенерации, которая работает, пока вы спите. Наша система гарантирует, что к нам придет клиент, который уже согласен с ценой и готов платить.</p>
+                
+                <div class="cta-mini">
+                    <button class="cta-mini-btn">Получить бесплатный аудит через WhatsApp ⬇️</button>
+                </div>
+            </div>
+            <div class="image-container">
+                <!-- Здесь будет загружено ваше фото -->
+                <img src="me.jpg" alt="Ваше фото: Эксперт по цифровому росту" class="me-photo">
+                <div class="caption-overlay">Мой опыт. Ваша гарантия.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================= -->
+    <!-- 4. СЕКЦИЯ УСЛУГ (ПАКЕТЫ) -->
+    <!-- ========================================= -->
+    <section id="services">
+        <div class="container">
+            <h2>🚀 Наши Продукты: От остановки кровотечения до потока</h2>
+            <div class="service-grid">
+                <!-- Пакет 1: Минимальный старт -->
+                <div class="service-card">
+                    <h4>Starter Kit (от 35к)</h4>
+                    <p>Автоматическая визитка + Калькулятор + Обработка лидов.</p>
+                    <p class="benefit">⚡️ Мгновенная реакция, минимальные потери.</p>
+                    <button class="cta-mini-btn">Начать пластырь</button>
+                </div>
+                <!-- Пакет 2: Комплексное решение -->
+                <div class="service-card premium-card">
+                    <h4>Premium (Полная Система)</h4>
+                    <p>Визитка + Калькулятор + Автоматизация + Рекламный запуск.</p>
+                    <p class="benefit">💰 Гарантия потока горячих, оплаченных заявок.</p>
+                    <button class="cta-main">Узнать детали</button>
+                </div>
+                <!-- Пакет 3: Крупный проект -->
+                <div class="service-card">
+                    <h4>Кризис-Менеджмент</h4>
+                    <p>Пошаговая стратегия выхода из затишья + Аудит всех каналов.</p>
+                    <p class="benefit">🚧 Максимальный охват, полное восстановление потока.</p>
+                    <button class="cta-main">Заказать стратегию</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================= -->
+    <!-- 5. ФУТЕР (ПОСЛЕДНИЙ УДАР) -->
+    <!-- ========================================= -->
+    <footer id="footer-cta">
+        <div class="container">
+            <h2>Хватит терять деньги. Это ваша последняя возможность.</h2>
+            <button class="cta-main large-cta">Получить Диагностику сейчас (Бесплатно)</button>
+            <p class="small-text">WhatsApp -> БЕСПЛАТНО. Без обязательств. Только план действий.</p>
+        </div>
+    </footer>
+
+    <!-- ========================================= -->
+    <!-- МОДАЛЬНОЕ ОКНО (POPUP) -->
+    <!-- ========================================= -->
+    <div id="timer-modal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h3>⚡️ Внимание! Краткий аудит потерянных денег.</h3>
+            <p>Ваш реальный потенциал выше, чем вы думаете. Эксперт ждет вас в WhatsApp.</p>
+            <div class="timer-display">Осталось: <span id="countdown-timer">9</span> секунд...</div>
+            <button id="modal-cta">Начать аудит сейчас →</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
