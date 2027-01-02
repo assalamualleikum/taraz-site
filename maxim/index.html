@@ -20,91 +20,24 @@
         .main-headline { font-size: 2.5rem; font-weight: 900; color: #0f172a; margin-bottom: 20px; letter-spacing: -1px; }
         .sub-headline { font-size: 1.2rem; color: #475569; margin-bottom: 40px; max-width: 800px; margin-left: auto; margin-right: auto; }
         
-  <div class="bg-slate-900 border border-slate-800 w-full max-w-xl rounded-3xl p-8 text-white shadow-2xl">
+        /* Calculator Card */
+        .calculator-card { background: rgba(255, 255, 255, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.6); padding: 30px; border-radius: 24px; box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.05); text-align: left; max-width: 800px; margin: 0 auto; }
+        .calculator-card h3 { font-size: 1.25rem; margin-bottom: 20px; color: #1e293b; text-align: center; }
+        .market-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; }
+        .market-btn { padding: 10px 18px; border-radius: 12px; border: 1px solid #cbd5e1; background: white; font-size: 0.85rem; font-weight: bold; cursor: pointer; color: #64748b; transition: 0.2s; }
+        .market-btn.active { background: #1e3a8a; color: white; border-color: #1e3a8a; }
+        .calculator-container { display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end; margin-bottom: 20px; }
+        .calculator-input { flex: 1; min-width: 220px; }
+        .calculator-input label { display: block; font-size: 0.81rem; font-weight: bold; color: #64748b; margin-bottom: 8px; text-transform: uppercase; }
+        .calculator-input input { width: 100%; padding: 14px; border: 2px solid #cbd5e1; border-radius: 12px; font-size: 1.1rem; font-weight: bold; outline: none; background: white; color: #0f172a; }
+        .calculator-input input:focus { border-color: #1e3a8a; }
         
-        <h2 class="text-2xl font-black mb-6 uppercase tracking-tight text-center">Калькулятор упущенной прибыли</h2>
+        .result-box { background: #0f172a; border-radius: 16px; padding: 20px; text-align: center; color: white; margin-bottom: 20px; }
+        .result-box p { font-size: 0.8rem; text-transform: uppercase; opacity: 0.7; letter-spacing: 1px; }
+        .result-box h4 { font-size: 2rem; font-weight: 900; color: #38bdf8; margin-top: 5px; }
 
-        <!-- Переключатель рынков -->
-        <div class="grid grid-cols-4 gap-2 mb-6">
-            <button onclick="switchMarket('production')" id="tab-production" class="py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs transition">Производство</button>
-            <button onclick="switchMarket('masters')" id="tab-masters" class="py-2.5 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs transition">Мастера</button>
-            <button onclick="switchMarket('wholesale')" id="tab-wholesale" class="py-2.5 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs transition">Оптовики</button>
-            <button onclick="switchMarket('office')" id="tab-office" class="py-2.5 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs transition">Офис</button>
-        </div>
-
-        <!-- Поля ввода -->
-        <div class="space-y-4 mb-6">
-            <div>
-                <label id="label-p1" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Параметр 1</label>
-                <input type="number" id="param1" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 font-bold text-white focus:outline-none focus:border-emerald-500">
-            </div>
-            <div>
-                <label id="label-p2" class="block text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Параметр 2</label>
-                <input type="number" id="param2" oninput="calculate()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 font-bold text-white focus:outline-none focus:border-emerald-500">
-            </div>
-        </div>
-
-        <!-- Результаты -->
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 mb-6 text-center">
-            <p class="text-[10px] font-bold text-slate-400 uppercase mb-1">Упущенная выгода / месяц</p>
-            <p id="lostMonthly" class="text-3xl font-black text-emerald-400">0 ₸</p>
-        </div>
-
-        <!-- Кнопка -->
-        <button onclick="sendToWhatsApp()" class="w-full py-4 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-sm tracking-wider uppercase transition">
-            Остановить потери
-        </button>
-    </div>
-
-    <script>
-        let activeMarket = 'production';
-
-        const config = {
-            production: { l1: "Выездов мастера в месяц", l2: "Цена холостого выезда (₸)", v1: 40, v2: 5000 },
-            masters: { l1: "Заявок в месяц (шт)", l2: "Средний чек (₸)", v1: 80, v2: 1500000 },
-            wholesale: { l1: "Заказов в месяц (шт)", l2: "Минут на 1 заказ", v1: 250, v2: 15 },
-            office: { l1: "Сотрудников на рутине", l2: "Зарплата сотрудника (₸)", v1: 2, v2: 200000 }
-        };
-
-        function switchMarket(market) {
-            activeMarket = market;
-            ['production', 'masters', 'wholesale', 'office'].forEach(m => {
-                document.getElementById(`tab-${m}`).className = m === market 
-                    ? 'py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs transition' 
-                    : 'py-2.5 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs transition';
-            });
-            document.getElementById('label-p1').innerText = config[market].l1;
-            document.getElementById('label-p2').innerText = config[market].l2;
-            document.getElementById('param1').value = config[market].v1;
-            document.getElementById('param2').value = config[market].v2;
-            calculate();
-        }
-
-        function calculate() {
-            const p1 = parseFloat(document.getElementById('param1').value) || 0;
-            const p2 = parseFloat(document.getElementById('param2').value) || 0;
-            let total = 0;
-
-            if (activeMarket === 'production') total = p1 * 0.5 * p2;
-            else if (activeMarket === 'masters') total = p1 * 0.4 * p2 * 0.1;
-            else if (activeMarket === 'wholesale') total = (p1 * p2 / 60) * 2000;
-            else if (activeMarket === 'office') total = p1 * (p2 * 0.3);
-
-            document.getElementById('lostMonthly').innerText = Math.round(total).toLocaleString() + ' ₸';
-        }
-
-        function sendToWhatsApp() {
-            const val = document.getElementById('lostMonthly').innerText;
-            const text = `Привет, Максим! Калькулятор показал потери: ${val}. Хочу обсудить автоматизацию.`;
-            window.open(`https://wa.me/77475643004?text=${encodeURIComponent(text)}`, '_blank');
-        }
-
-        switchMarket('production');
-    </script>
-
-        
         /* Buttons */
-        .cta-main { background: #1e3a8a; color: white; border: none; padding: 15px 25px; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; text-transform: uppercase; width: 100%; margin-top: 20px; text-align: center;}
+        .cta-main { background: #1e3a8a; color: white; border: none; padding: 15px 25px; border-radius: 12px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: 0.2s; text-transform: uppercase; width: 100%; text-align: center;}
         .cta-main:hover { background: #1d4ed8; }
         .promise { font-size: 0.85rem; color: #64748b; margin-top: 15px; text-align: center; }
 
@@ -112,32 +45,18 @@
         .section-bg { padding: 60px 0; }
         h2 { text-align: center; font-size: 2rem; font-weight: 800; margin-bottom: 40px; color: #0f172a; }
         
-        /* Pain Cards (Playing Cards Style) */
+        /* Pain Cards */
         .pain-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
         .pain-card { 
-            background: white; 
-            padding: 40px 30px; 
-            border-radius: 20px; 
-            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.05); 
-            border: 1px solid #e2e8f0; 
-            min-height: 380px; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: space-between; 
-            position: relative; 
-            overflow: hidden; 
+            background: white; padding: 40px 30px; border-radius: 20px; 
+            box-shadow: 0 15px 30px -5px rgba(0, 0, 0, 0.05); border: 1px solid #e2e8f0; 
+            min-height: 380px; display: flex; flex-direction: column; justify-content: space-between; 
+            position: relative; overflow: hidden; 
         }
         .pain-card::before {
             content: attr(data-suit);
-            position: absolute;
-            right: -20px;
-            bottom: -30px;
-            font-size: 12rem;
-            color: rgba(30, 58, 138, 0.03);
-            filter: blur(8px);
-            font-weight: 900;
-            z-index: 0;
-            pointer-events: none;
+            position: absolute; right: -20px; bottom: -30px; font-size: 12rem;
+            color: rgba(30, 58, 138, 0.03); filter: blur(8px); font-weight: 900; z-index: 0; pointer-events: none;
         }
         .pain-card > * { position: relative; z-index: 1; }
         .card-header { font-size: 1.1rem; font-weight: 900; display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
@@ -165,7 +84,6 @@
         .service-card p { font-size: 0.95rem; color: #64748b; margin-bottom: 15px; }
         .benefit { font-size: 0.9rem; font-weight: bold; color: #2563eb !important; margin-bottom: 25px !important; }
         
-        /* Special Cards */
         .gift-card { background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); border: 2px dashed #3b82f6; }
         .crisis-card { background: white; border-left: 8px solid #dc2626; box-shadow: 0 15px 30px -5px rgba(220, 38, 38, 0.08); }
         .crisis-card h4 { color: #dc2626; font-weight: 900; }
@@ -209,33 +127,38 @@
             <div class="calculator-card">
                 <h3>📊 Аудит потерь лидов: Сколько вы теряете прямо сейчас?</h3>
                 <div class="market-tabs">
-                    <button class="market-btn active" onclick="setMarket('production')">Производство</button>
-                    <button class="market-btn" onclick="setMarket('masters')">Мастера</button>
-                    <button class="market-btn" onclick="setMarket('wholesale')">Оптовики</button>
-                    <button class="market-btn" onclick="setMarket('office')">Офис</button>
+                    <button class="market-btn active" onclick="switchMarket('production')">Производство</button>
+                    <button class="market-btn" onclick="switchMarket('masters')">Услуги</button>
+                    <button class="market-btn" onclick="switchMarket('wholesale')">Оптовики</button>
+                    <button class="market-btn" onclick="switchMarket('office')">Офис</button>
                 </div>
                 <div class="calculator-container">
                     <div class="calculator-input">
-                        <label id="label-p1" for="param-1">Выездов мастера в месяц:</label>
-                        <input type="number" id="param-1" value="40">
+                        <label id="label-p1" for="param1">Выездов на замер в месяц</label>
+                        <input type="number" id="param1" oninput="calculate()" value="40">
                     </div>
                     <div class="calculator-input">
-                        <label id="label-p2" for="param-2">Цена холостого выезда (₸):</label>
-                        <input type="number" id="param-2" value="5000">
+                        <label id="label-p2" for="param2">Цена холостого выезда (₸)</label>
+                        <input type="number" id="param2" oninput="calculate()" value="5000">
                     </div>
                 </div>
-                <button id="calculate-button" class="cta-main" onclick="calculateLoss()">ПОСЧИТАТЬ МОИ ПОТЕРИ</button>
+                
+                <div class="result-box">
+                    <p>Упущенная выгода / месяц</p>
+                    <h4 id="lostMonthly">0 ₸</h4>
+                </div>
+
+                <button id="calculate-button" class="cta-main" onclick="sendToWhatsApp()">Обсудить потери в WhatsApp</button>
                 <p class="promise">Начать можно с бесплатного аудита в WhatsApp.</p>
             </div>
         </div>
     </header>
 
-    <!-- 2. СЕКЦИЯ БОЛИ (ИГРАЛЬНЫЕ КАРТЫ С РАЗДЕЛИТЕЛЯМИ) -->
+    <!-- 2. СЕКЦИЯ БОЛИ -->
     <section id="pain-points" class="section-bg">
         <div class="container">
-            <h2>Проблемы, которые решаем раз и навсегда</h2>
+            <h2>Проблемы, которые мы решаем раз и навсегда</h2>
             <div class="pain-grid">
-                <!-- Карта 1: Валет Бубновый -->
                 <div class="pain-card" data-suit="♦">
                     <div class="card-header">
                         <span class="card-title-part1">Меньше времени</span>
@@ -244,7 +167,6 @@
                     </div>
                     <p>Самые дорогие лиды уходят в момент хаоса.<br><br>Есть способ задержать их внимание и сделать Вашими потенциальными клиентами даже во время высоких нагрузок.</p>
                 </div>
-                <!-- Карта 2: Дама Треф -->
                 <div class="pain-card" data-suit="♣">
                     <div class="card-header">
                         <span class="card-title-part1">Отсутствие</span>
@@ -253,7 +175,6 @@
                     </div>
                     <p>Когда нет схемы, все лиды проходят мимо.<br><br>Теперь вы получите чёткий маршрут вашего клиента, где каждый шаг понятен и прозрачен.</p>
                 </div>
-                <!-- Карта 3: Король Пик -->
                 <div class="pain-card" data-suit="♠">
                     <div class="card-header">
                         <span class="card-title-part1">Недоверие</span>
@@ -290,7 +211,6 @@
         <div class="container">
             <h2>Примите удобное решение из комплексных услуг</h2>
             <div class="service-grid">
-                <!-- Карточка 1: Онлайн-визитка (35к) -->
                 <div class="service-card">
                     <div>
                         <h4>Онлайн-визитка (от 35 000 ₸)</h4>
@@ -300,17 +220,15 @@
                     <button class="cta-mini-btn" onclick="window.open('https://wa.me/77475643004?text=Максим%20здравствуйте%20хочу%20заказать%20Онлайн-визитку', '_blank')">Выбрать</button>
                 </div>
                 
-                <!-- Карточка 2: Онлайн Каталог (177к) -->
                 <div class="service-card premium-card">
                     <div>
                         <h4>Онлайн Каталог (177 000 ₸)</h4>
-                        <p>Ваше доменное имя, многостраничный сайт с наполнением информации о деятельности, ассортимента и услуг, составление каталога, автоматизация взаимодействия, SEO-оптимизация и контрактное сопровождение.</p>
+                        <p>Многостраничный сайт на Вашем доменном имя с наполнением информации о деятельности, ассортимента и услуг, составление каталога, автоматизация взаимодействия, SEO-оптимизация и контрактное сопровождение.</p>
                         <p class="benefit">💰 Полная экосистема для масштабных продаж.</p>
                     </div>
                     <button class="cta-main" style="margin-top:0;" onclick="window.open('https://wa.me/77475643004?text=Максим%20здравствуйте%20хочу%20заказать%20Онлайн%20Каталог', '_blank')">Выбрать</button>
                 </div>
 
-                <!-- Карточка 3: Подарок (Таргет) -->
                 <div class="service-card gift-card">
                     <div>
                         <span style="font-size:0.75rem; font-weight:900; background:#2563eb; color:white; padding:4px 10px; border-radius:20px; display:inline-block; margin-bottom:10px;">ПОДАРОК К ЗАКАЗУ</span>
@@ -321,7 +239,6 @@
                     <button class="cta-mini-btn" onclick="window.open('https://wa.me/77475643004?text=Максим%20хочу%20заказать%20услугу%20и%20получить%20рекламу%20в%20подарок', '_blank')">Получить подарок</button>
                 </div>
 
-                <!-- Карточка 4: Кризис Менеджмент (Жирная красная) -->
                 <div class="service-card crisis-card">
                     <div>
                         <h4 style="color:#dc2626;">Кризис-Менеджмент</h4>
@@ -331,7 +248,6 @@
                     <button class="cta-main" style="background:#dc2626; margin-top:0;" onclick="window.open('https://wa.me/77475643004?text=Максим%20нужна%20горячая%20линия%20и%20кризис-менеджмент', '_blank')">Горячая линия</button>
                 </div>
 
-                <!-- Карточка 5: Светлая карточка (Серый текст) -->
                 <div class="service-card silver-card">
                     <div>
                         <h4 style="color:#475569;">Реализация идей</h4>
@@ -357,54 +273,61 @@
     <div id="timer-modal" class="modal-overlay">
         <div class="modal-content">
             <span class="close-btn">&times;</span>
-            <h3>⚡️ Внимание! Аудит потерянных лидов.</h3>
-            <p>Узнайте точную цифру упущенной прибыли вашего бизнеса прямо сейчас.</p>
-            <div class="timer-display">Осталось: <span id="countdown-timer">9</span> секунд...</div>
+            <h3>⚡️ Не упустите! Аудит потерянных лидов.</h3>
+            <p>Узнайте точную цифру упущенной прибыли вашего бизнеса в Whatsapp</p>
+            <div class="timer-display">Осталось: <span id="countdown-timer">13</span> секунд...</div>
             <button id="modal-cta" onclick="window.open('https://wa.me/77475643004?text=Максим%20здравствуйте%20давайте%20обсудим%20мой%20бриф', '_blank')">Начать аудит сейчас →</button>
         </div>
     </div>
 
-    <!-- СКРИПТЫ КАЛЬКУЛЯТОРА И ТАЙМЕРА -->
+    <!-- СКРИПТЫ -->
     <script>
-        let currentMarket = 'production';
-        
-        const marketData = {
-            production: { l1: "Выездов мастера в месяц:", l2: "Цена холостого выезда (₸):", v1: 40, v2: 5000 },
-            masters: { l1: "Заявок в месяц (шт):", l2: "Средний чек (₸):", v1: 80, v2: 1500000 },
-            wholesale: { l1: "Заказов в месяц (шт):", l2: "Минут на ручной заказ:", v1: 250, v2: 15 },
-            office: { l1: "Сотрудников на рутине:", l2: "Зарплата сотрудника (₸):", v1: 2, v2: 200000 }
+        let activeMarket = 'production';
+
+        const config = {
+            production: { l1: "Выездов на замер в месяц", l2: "Цена холостого выезда (₸)", v1: 40, v2: 5000 },
+            masters: { l1: "Заявок в месяц (шт)", l2: "Средний чек (₸)", v1: 80, v2: 1500000 },
+            wholesale: { l1: "Заказов в месяц (шт)", l2: "Минут на 1 заказ", v1: 250, v2: 15 },
+            office: { l1: "Сотрудников в рутине", l2: "Зарплата сотрудника (₸)", v1: 2, v2: 200000 }
         };
 
-        function setMarket(market) {
-            currentMarket = market;
+        function switchMarket(market) {
+            activeMarket = market;
             document.querySelectorAll('.market-btn').forEach(btn => btn.classList.remove('active'));
             event.target.classList.add('active');
 
-            document.getElementById('label-p1').innerText = marketData[market].l1;
-            document.getElementById('label-p2').innerText = marketData[market].l2;
-            document.getElementById('param-1').value = marketData[market].v1;
-            document.getElementById('param-2').value = marketData[market].v2;
-            calculateLoss();
+            document.getElementById('label-p1').innerText = config[market].l1;
+            document.getElementById('label-p2').innerText = config[market].l2;
+            document.getElementById('param1').value = config[market].v1;
+            document.getElementById('param2').value = config[market].v2;
+            calculate();
         }
 
-        function calculateLoss() {
-            const p1 = parseFloat(document.getElementById('param-1').value) || 0;
-            const p2 = parseFloat(document.getElementById('param-2').value) || 0;
-            let loss = 0;
+        function calculate() {
+            const p1 = parseFloat(document.getElementById('param1').value) || 0;
+            const p2 = parseFloat(document.getElementById('param2').value) || 0;
+            let total = 0;
 
-            if (currentMarket === 'production') loss = p1 * 0.5 * p2;
-            else if (currentMarket === 'masters') loss = p1 * 0.4 * p2 * 0.1;
-            else if (currentMarket === 'wholesale') loss = (p1 * p2 / 60) * 2000;
-            else if (currentMarket === 'office') loss = p1 * (p2 * 0.3);
+            if (activeMarket === 'production') total = p1 * 0.5 * p2;
+            else if (activeMarket === 'masters') total = p1 * 0.4 * p2 * 0.1;
+            else if (activeMarket === 'wholesale') total = (p1 * p2 / 60) * 2000;
+            else if (activeMarket === 'office') total = p1 * (p2 * 0.3);
 
-            alert(`🔥 По нашим расчетам, в текущей системе вы теряете приблизительно ${Math.round(loss).toLocaleString('ru-RU')} ТНГ ежемесячно. Давайте это исправим!`);
+            document.getElementById('lostMonthly').innerText = Math.round(total).toLocaleString('ru-RU') + ' ₸';
+        }
+
+        function sendToWhatsApp() {
+            const val = document.getElementById('lostMonthly').innerText;
+            const text = `Максим здравствуйте, я посчитал убытки на сайте, получилось ${val}. Давайте обсудим мой бриф.`;
+            window.open(`https://wa.me/77475643004?text=${encodeURIComponent(text)}`, '_blank');
         }
 
         document.addEventListener('DOMContentLoaded', function() {
+            switchMarket('production');
+
             const modal = document.getElementById('timer-modal');
             const closeBtn = document.querySelector('.close-btn');
             const timerDisplay = document.getElementById('countdown-timer');
-            const modalCta = document.getElementById('modal-cta');
             let count = 9;
 
             const countdown = setInterval(() => {
